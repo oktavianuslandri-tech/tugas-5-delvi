@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Affine Cipher</title>
+  <style>
+    :root {
+      --navy: #d7e8ff;
+      --navy-2: #18243a;
+      --blue: #20c7e8;
+      --blue-dark: #1678c8;
+      --cyan: #64f5b0;
+      --cream: #07111f;
+      --white: #101d2e;
+      --text: #dcecff;
+      --muted: #91a9c2;
+      --border: rgba(100, 245, 176, 0.16);
+      --success: #12392f;
+      --warning: #3a3217;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(32, 199, 232, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 199, 232, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 12% 10%, rgba(32, 199, 232, 0.12), transparent 18rem),
+        radial-gradient(circle at 88% 92%, rgba(100, 245, 176, 0.09), transparent 18rem),
+        #07111f;
+      background-size: 28px 28px, 28px 28px, auto, auto, auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 1px solid rgba(32, 199, 232, 0.14);
+      box-shadow:
+        0 0 0 28px rgba(32, 199, 232, 0.025),
+        0 0 0 56px rgba(32, 199, 232, 0.018);
+    }
+
+    body::before {
+      top: -90px;
+      right: -70px;
+    }
+
+    body::after {
+      bottom: -110px;
+      left: -80px;
+    }
+
+    .page {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 38px 20px 54px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .profile-card {
+      max-width: 560px;
+      margin: 0 auto 18px;
+      display: grid;
+      grid-template-columns: 68px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      padding: 13px 16px;
+      border: 1px solid rgba(100, 245, 176, 0.24);
+      border-radius: 16px;
+      background:
+        linear-gradient(105deg, rgba(32, 199, 232, 0.08), transparent 45%),
+        rgba(16, 29, 46, 0.92);
+      text-align: left;
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .profile-card::after {
+      content: "";
+      position: absolute;
+      right: 28%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(transparent, rgba(100, 245, 176, 0.18), transparent);
+    }
+
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid var(--cyan);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(100, 245, 176, 0.30), transparent 40%),
+        linear-gradient(135deg, #153754, #102234);
+      color: var(--cyan);
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow:
+        0 0 0 5px rgba(32, 199, 232, 0.05),
+        0 0 22px rgba(32, 199, 232, 0.18);
+    }
+
+    .profile-info {
+      min-width: 0;
+      line-height: 1.5;
+    }
+
+    .profile-kicker {
+      margin-bottom: 3px;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .profile-name {
+      color: #ecfbff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .profile-meta {
+      color: var(--muted);
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    .profile-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 112px;
+      padding: 8px 10px;
+      border: 1px solid rgba(100, 245, 176, 0.16);
+      border-radius: 999px;
+      background: rgba(100, 245, 176, 0.06);
+      color: #bafbd9;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(16, 29, 46, 0.78);
+      color: var(--blue);
+      border: 1px solid rgba(32, 199, 232, 0.28);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(32, 199, 232, 0.09);
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: clamp(36px, 6vw, 54px);
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 22px rgba(32, 199, 232, 0.25);
+    }
+
+    .subtitle {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .calculator {
+      overflow: hidden;
+      border: 1px solid rgba(100, 245, 176, 0.24);
+      border-top: 3px solid var(--blue);
+      border-radius: 22px;
+      background: var(--white);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.38),
+        0 0 30px rgba(32, 199, 232, 0.06);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: #0b1726;
+    }
+
+    .mode-button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .mode-button:not(.active):hover {
+      color: var(--cyan);
+      background: rgba(32, 199, 232, 0.07);
+    }
+
+    .mode-button.active {
+      background: linear-gradient(135deg, #153f64 0%, #176d83 100%);
+      color: #ecfbff;
+      box-shadow: 0 0 20px rgba(32, 199, 232, 0.16);
+    }
+
+    .content { padding: 30px; }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .key-grid > div {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(7, 17, 31, 0.42);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(100, 245, 176, 0.18);
+      border-radius: 10px;
+      padding: 0 13px;
+      color: var(--text);
+      font-size: 16px;
+      background: #091525;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(32, 199, 232, 0.10);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: vertical;
+      border: 1px solid rgba(100, 245, 176, 0.18);
+      border-radius: 13px;
+      padding: 15px;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      background:
+        linear-gradient(135deg, rgba(32, 199, 232, 0.025), rgba(100, 245, 176, 0.025)),
+        #091525;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(32, 199, 232, 0.10);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .primary, .secondary {
+      min-height: 48px;
+      border-radius: 11px;
+      padding: 0 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .primary {
+      border: 0;
+      background: linear-gradient(135deg, #20c7e8 0%, #1678c8 100%);
+      color: #05131f;
+      box-shadow: 0 10px 22px rgba(32, 199, 232, 0.18);
+    }
+
+    .primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 13px 28px rgba(32, 199, 232, 0.28);
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      background: #0b1726;
+      color: var(--navy);
+    }
+
+    .secondary:hover {
+      background: #102238;
+      color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .result {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      border: 1px solid rgba(100, 245, 176, 0.28);
+      border-radius: 13px;
+      background:
+        linear-gradient(135deg, rgba(18, 57, 47, 0.96), rgba(10, 31, 30, 0.96));
+      box-shadow: inset 4px 0 0 #64f5b0, 0 10px 30px rgba(0, 0, 0, 0.18);
+      animation: reveal 0.28s ease-out;
+    }
+
+    .result.warning {
+      border-color: rgba(255, 204, 92, 0.30);
+      background:
+        linear-gradient(135deg, rgba(58, 50, 23, 0.96), rgba(35, 31, 20, 0.96));
+      box-shadow: inset 4px 0 0 #ffcc5c;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-title {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    #resultText {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      word-break: break-word;
+      letter-spacing: 0.04em;
+    }
+
+    .formula {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .candidate-list {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 24px 12px; }
+      .content { padding: 20px 16px; }
+      .key-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .primary, .secondary { width: 100%; }
+      .profile-card {
+        grid-template-columns: 54px 1fr;
+        padding: 11px 12px;
+      }
+      .profile-card::after { display: none; }
+      .profile-avatar { width: 54px; height: 54px; font-size: 17px; }
+      .profile-name { font-size: 15px; }
+      .profile-status {
+        grid-column: 1 / -1;
+        justify-content: center;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <section class="profile-card" aria-label="Biodata pembuat">
+        <div class="profile-avatar">MDB</div>
+        <div class="profile-info">
+          <div class="profile-kicker">Developer Profile</div>
+          <div class="profile-name">Maria Deviana Berti</div>
+          <div class="profile-meta">524012006 • Ilmu Komputer</div>
+        </div>
+        <div class="profile-status">
+          <span class="status-dot"></span>
+          <span>Student</span>
+        </div>
+      </section>
+      <span class="badge">Kalkulator Kriptografi</span>
+      <h1>Kalkulator Affine Cipher</h1>
+      <p class="subtitle">Enkripsi dan deskripsi teks menggunakan kunci A dan B</p>
+    </header>
+
+    <section class="calculator">
+      <nav class="toolbar" aria-label="Pilih operasi">
+        <button class="mode-button active" id="encryptMode" type="button">Enkripsi</button>
+        <button class="mode-button" id="decryptMode" type="button">Deskripsi</button>
+      </nav>
+
+      <div class="content">
+        <div class="key-grid">
+          <div>
+            <label for="keyA">Kunci A</label>
+            <input id="keyA" type="number" value="30" min="1">
+          </div>
+          <div>
+            <label for="keyB">Kunci B</label>
+            <input id="keyB" type="number" value="70" min="0">
+          </div>
+          <div>
+            <label for="modulus">Modulus (m)</label>
+            <input id="modulus" type="number" value="26" min="2">
+          </div>
+</div>
+
+        <label for="inputText" id="inputLabel">Plaintext</label>
+        <textarea id="inputText" spellcheck="false">UNDIP</textarea>
+
+        <div class="actions">
+          <button class="primary" id="calculateButton" type="button">Hitung Enkripsi</button>
+          <button class="secondary" id="clearButton" type="button">Bersihkan</button>
+        </div>
+
+        <div class="result" id="resultBox" role="status" aria-live="polite">
+          <p class="result-title" id="resultTitle">Hasil Enkripsi</p>
+          <p id="resultText"></p>
+          <div class="candidate-list" id="candidateList"></div>
+        </div>
+
+        <div class="formula" id="formulaText">
+          Rumus enkripsi: C = (A × P + B) mod m
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let mode = "encrypt";
+
+    const encryptMode = document.getElementById("encryptMode");
+    const decryptMode = document.getElementById("decryptMode");
+    const inputText = document.getElementById("inputText");
+    const keyA = document.getElementById("keyA");
+    const keyB = document.getElementById("keyB");
+    const modulus = document.getElementById("modulus");
+    const calculateButton = document.getElementById("calculateButton");
+    const clearButton = document.getElementById("clearButton");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const candidateList = document.getElementById("candidateList");
+    const inputLabel = document.getElementById("inputLabel");
+    const formulaText = document.getElementById("formulaText");
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        [a, b] = [b, a % b];
+      }
+      return a;
+    }
+
+    function mod(value, modulusValue) {
+      return ((value % modulusValue) + modulusValue) % modulusValue;
+    }
+
+    function modularInverse(a, m) {
+      a = mod(a, m);
+      for (let candidate = 1; candidate < m; candidate++) {
+        if (mod(a * candidate, m) === 1) return candidate;
+      }
+      return null;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isEncrypt = mode === "encrypt";
+      encryptMode.classList.toggle("active", isEncrypt);
+      decryptMode.classList.toggle("active", !isEncrypt);
+      inputLabel.textContent = isEncrypt ? "Plaintext" : "Ciphertext";
+      calculateButton.textContent = isEncrypt ? "Hitung Enkripsi" : "Hitung Deskripsi";
+      formulaText.textContent = isEncrypt
+        ? "Rumus enkripsi: C = (A × P + B) mod m"
+        : "Rumus deskripsi: P = A⁻¹ × (C − B) mod m";
+      resultBox.style.display = "none";
+    }
+
+    function encrypt(text, a, b, m) {
+      let result = "";
+      for (const char of text) {
+        const upper = char.toUpperCase();
+        const index = alphabet.indexOf(upper);
+        if (index === -1) {
+          result += char;
+        } else {
+          const value = mod(a * index + b, m);
+          const encoded = value < 26 ? alphabet[value] : "?";
+          result += char === upper ? encoded : encoded.toLowerCase();
+        }
+      }
+      return result;
+    }
+
+    function decryptCandidates(ciphertext, a, b, m) {
+      const commonDivisor = gcd(a, m);
+      const perCharacter = [];
+
+      if (commonDivisor === 1) {
+        const inverse = modularInverse(a, m);
+        for (const char of ciphertext) {
+          const upper = char.toUpperCase();
+          const index = alphabet.indexOf(upper);
+          if (index === -1) {
+            perCharacter.push([char]);
+          } else {
+            const value = mod(inverse * (index - b), m);
+            const decoded = value < 26 ? alphabet[value] : "?";
+            perCharacter.push([char === upper ? decoded : decoded.toLowerCase()]);
+          }
+        }
+        return { perCharacter, commonDivisor };
+      }
+
+      const aReduced = a / commonDivisor;
+      const mReduced = m / commonDivisor;
+      const inverse = modularInverse(aReduced, mReduced);
+
+      for (const char of ciphertext) {
+        const upper = char.toUpperCase();
+        const index = alphabet.indexOf(upper);
+        if (index === -1) {
+          perCharacter.push([char]);
+        } else {
+          const difference = index - b;
+          if (difference % commonDivisor !== 0) {
+            perCharacter.push(["?"]);
+          } else {
+            const base = mod(inverse * (difference / commonDivisor), mReduced);
+            const candidates = [];
+            for (let k = 0; k < commonDivisor; k++) {
+              const value = base + k * mReduced;
+              if (value < m && value < 26) {
+                const decoded = alphabet[value];
+                candidates.push(char === upper ? decoded : decoded.toLowerCase());
+              }
+            }
+            perCharacter.push(candidates.length ? candidates : ["?"]);
+          }
+        }
+      }
+
+      return { perCharacter, commonDivisor };
+    }
+
+    function combineCandidates(perCharacter, limit = 64) {
+      let combinations = [""];
+      for (const candidates of perCharacter) {
+        const next = [];
+        for (const prefix of combinations) {
+          for (const candidate of candidates) {
+            next.push(prefix + candidate);
+            if (next.length >= limit) break;
+          }
+          if (next.length >= limit) break;
+        }
+        combinations = next;
+      }
+      return combinations;
+    }
+
+    function calculate() {
+      const text = inputText.value;
+      const a = parseInt(keyA.value, 10);
+      const b = parseInt(keyB.value, 10);
+      const m = parseInt(modulus.value, 10);
+
+      if (!text) {
+        showResult("Teks belum diisi.", true);
+        return;
+      }
+      if (!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(m) || m < 2) {
+        showResult("Masukkan kunci dan modulus yang valid.", true);
+        return;
+      }
+
+      if (mode === "encrypt") {
+        const result = encrypt(text, a, b, m);
+        showResult(result, false, "Hasil Enkripsi");
+      } else {
+        const { perCharacter, commonDivisor } = decryptCandidates(text, a, b, m);
+        if (commonDivisor === 1) {
+          showResult(combineCandidates(perCharacter, 1)[0], false, "Hasil Deskripsi");
+        } else {
+          const combinations = combineCandidates(perCharacter);
+          showResult(
+            combinations[0],
+            true,
+            "Kandidat Deskripsi",
+            `Kunci A tidak koprima dengan m (FPB = ${commonDivisor}). Hasil dapat memiliki beberapa kemungkinan:\n` +
+            combinations.map((item) => `• ${item}`).join("\n")
+          );
+        }
+      }
+    }
+
+    function showResult(value, warning, title = "Hasil", detail = "") {
+      resultBox.style.display = "block";
+      resultBox.classList.toggle("warning", warning);
+      resultTitle.textContent = title;
+      resultText.textContent = value;
+      candidateList.textContent = detail;
+    }
+
+    encryptMode.addEventListener("click", () => setMode("encrypt"));
+    decryptMode.addEventListener("click", () => setMode("decrypt"));
+    calculateButton.addEventListener("click", calculate);
+    clearButton.addEventListener("click", () => {
+      inputText.value = "";
+      resultBox.style.display = "none";
+      inputText.focus();
+    });
+
+    inputText.addEventListener("keydown", (event) => {
+      if (event.ctrlKey && event.key === "Enter") calculate();
+    });
+
+    setMode("encrypt");
+  </script>
+</body>
+</html>
